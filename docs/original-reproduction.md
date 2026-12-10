@@ -1,21 +1,21 @@
 # Original project reproduction record
 
-## Inputs and preservation
-- Original archive: `Insurance-Pricing-Risk-Prediction-System-main`
-- Dataset: 1,338 rows and 7 columns; one exact duplicate; no missing values in the inspected CSV.
-- Original notebooks were not modified. Execution compatibility substitutions, where needed, were made only in working copies.
+## Inputs and scope
+- Recovered source archive: four notebooks (`1DataProcessing.ipynb` through `4MLModels.ipynb`), README and LICENSE.
+- Supplied dataset: `insurance.csv`, 1,338 rows and 7 columns.
+- Exact duplicate rows in raw data: 1. After deduplication: 1,337 rows.
+- Fields: age, sex, BMI, children, smoker, region and charges.
 
-## Sequential workflow
-- `1DataProcessing.ipynb`: executed; duplicate removal yielded 1,337 rows.
-- `2EDA.ipynb`: executed.
-- `3FeatureEngineering.ipynb`: executed; model-ready output had 1,337 rows and 21 columns.
-- `4MLModels.ipynb`: model fitting and tuning cells executed in sequence. Reported holdout metrics in the notebook were reproduced in the prior run: Linear Regression R² 0.8861; XGBoost R² 0.8982; tuned XGBoost R² 0.9000. The tuned model's reported 5-fold CV R² was 0.8457.
+## Reproduction
+- Notebook 1: executed using a working copy. A deprecated Matplotlib style identifier was substituted in the execution copy only; the source notebook was not altered.
+- Notebook 2: executed successfully.
+- Notebook 3: executed successfully; model-ready output contained 1,337 rows and 21 columns.
+- Notebook 4: model fitting/tuning cells ran, but downstream diagnostics failed.
 
-## Recorded notebook defects
-- Feature-importance cell references `xgb.feature_importances_` after `xgb` has been reassigned to the unfitted base estimator used by `GridSearchCV`; the fitted estimator is `best_xgb`.
-- A later cell references `importance` after the earlier feature-importance cell fails.
-- Correlation heatmap references `numeric_df`, which is not defined in the modelling notebook's own execution path and depends on prior notebook state.
-- A Matplotlib style compatibility substitution was used in the execution copy only.
+## Observed notebook-state failures
+- Feature-importance cell: `NotFittedError` because `xgb` referred to an unfitted estimator at the point `feature_importances_` was accessed.
+- Later importance cell: `NameError` because `importance` was never created after the prior cell failed.
+- Numeric diagnostics cell: `NameError` because `numeric_df` was not defined in the modelling notebook's own execution state.
 
-## Interpretation
-The notebook metrics are a reproduction record for this dataset/split, not independent external validation. They do not establish premium adequacy, fairness, causal effects, or production readiness.
+## Reproducibility caution
+Notebook execution depends on sequential kernel state and package versions. The original notebook files are preserved as recovered; no silent edits are made to them. The separate rebuild in `src/train.py` is not a reproduction of the original notebook model.
